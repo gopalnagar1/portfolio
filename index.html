@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bhavya Nagar — AI/ML Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #030303; /* Deepest Carbon Black */
+    --surface: rgba(255, 255, 255, 0.03);
+    --surface-hover: rgba(255, 255, 255, 0.06);
+    --text: #ffffff; /* Stark White */
+    --muted: #888888; /* Neutral clean gray */
+    --accent: #8b5cf6; /* Vibrant Violet */
+    --accent-glow: rgba(139, 92, 246, 0.2);
+    --accent-secondary: #06b6d4; /* Electric Cyan */
+    --border: rgba(255, 255, 255, 0.08);
+    --font-heading: 'Inter', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+  
+  html { scroll-behavior: smooth; cursor: none; }
+  body { 
+    font-family: var(--font-body); 
+    background: var(--bg); 
+    color: var(--text); 
+    font-size: 16px; 
+    line-height: 1.7; 
+    overflow-x: hidden;
+  }
+
+  /* Custom Cursor */
+  .cursor-dot, .cursor-outline {
+    position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
+    border-radius: 50%; z-index: 9999; pointer-events: none;
+  }
+  .cursor-dot { width: 8px; height: 8px; background-color: var(--accent); }
+  .cursor-outline { width: 40px; height: 40px; border: 1px solid var(--accent); transition: width 0.2s, height 0.2s, background-color 0.2s; }
+  
+  /* Scroll Progress Bar */
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; width: 0%; height: 4px;
+    background: linear-gradient(to right, var(--accent), var(--accent-secondary));
+    z-index: 9999; transition: width 0.1s;
+  }
+
+  /* Navigation */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%; height: 80px;
+    background: rgba(3, 3, 3, 0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border); transition: all 0.3s;
+  }
+  .nav-logo { font-family: var(--font-heading); font-size: 26px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; color: transparent; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-size: 14px; color: var(--muted); text-decoration: none; font-weight: 500; transition: all 0.3s ease; position: relative; cursor: none; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.3s ease; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* Mobile Menu Hamburger */
+  .hamburger { display: none; cursor: none; flex-direction: column; gap: 6px; }
+  .hamburger span { width: 28px; height: 2px; background-color: var(--text); transition: all 0.3s; border-radius: 2px; }
+
+  section { padding: 140px 10% 80px; position: relative; z-index: 1; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 60px; min-height: 100vh; padding: 140px 10% 60px; }
+  .hero-tag { display: inline-block; padding: 8px 20px; border-radius: 30px; background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.3); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(139, 92, 246, 0.1); }
+  .hero h1 { font-family: var(--font-heading); font-size: clamp(3rem, 6vw, 5rem); line-height: 1.05; letter-spacing: -2px; margin-bottom: 28px; font-weight: 800; color: var(--text); }
+  
+  /* Typing Effect Cursor */
+  .typed-cursor { opacity: 1; animation: blink 0.7s infinite; color: var(--accent-secondary); }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+
+  .text-gradient { background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; color: transparent; }
+  .hero-sub { font-size: 19px; color: var(--muted); max-width: 520px; margin-bottom: 40px; line-height: 1.7; font-weight: 400; }
+  .hero-btns { display: flex; gap: 20px; flex-wrap: wrap; }
+  .btn-primary { cursor: none; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); color: #fff; padding: 16px 36px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 0.05em; transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 15px 35px -10px var(--accent); display: inline-flex; align-items: center; gap: 10px; }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -10px var(--accent); }
+  .btn-outline { cursor: none; border: 1px solid var(--border); color: var(--text); background: var(--surface); padding: 16px 36px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 500; transition: all 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .btn-outline:hover { border-color: var(--accent); transform: translateY(-3px); background: var(--surface-hover); }
+  
+  .hero-visual { display: flex; justify-content: center; align-items: center; position: relative; perspective: 800px; }
+
+  /* Interactive Hero Card */
+  .hero-card-wrapper {
+    position: relative; width: 380px; height: 480px;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out;
+  }
+  .hero-card {
+    width: 100%; height: 100%; border-radius: 24px;
+    background: rgba(255,255,255,0.03); backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.03);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; z-index: 1;
+  }
+  .hero-card::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent, rgba(139,92,246,0.08), transparent, rgba(6,182,212,0.08), transparent);
+    animation: card-glow-spin 8s linear infinite;
+  }
+  @keyframes card-glow-spin { to { transform: rotate(360deg); } }
+  .hero-card::after {
+    content: ''; position: absolute; inset: 1px; border-radius: 23px;
+    background: rgba(3,3,3,0.92); z-index: 0;
+  }
+  .hero-card-content { position: relative; z-index: 1; text-align: center; }
+  .hero-card-initial {
+    font-family: var(--font-heading); font-size: 100px; font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+    -webkit-background-clip: text; color: transparent;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 0 30px rgba(139,92,246,0.3));
+  }
+  .hero-card-name { font-family: var(--font-heading); font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .hero-card-role { font-size: 14px; color: var(--muted); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+  .hero-card-line {
+    width: 60px; height: 3px; border-radius: 2px; margin: 20px auto 0;
+    background: linear-gradient(to right, var(--accent), var(--accent-secondary));
+  }
+
+  /* Hanging / Orbiting Tags */
+  .orbit-tag {
+    position: absolute; z-index: 2;
+    background: rgba(3,3,3,0.75); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600;
+    color: var(--text); white-space: nowrap;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    cursor: none;
+  }
+  .orbit-tag:hover { border-color: var(--accent); box-shadow: 0 10px 30px var(--accent-glow); transform: scale(1.1) !important; }
+  .orbit-tag .tag-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+  .tag-violet .tag-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .tag-cyan .tag-dot { background: var(--accent-secondary); box-shadow: 0 0 8px var(--accent-secondary); }
+  .tag-white .tag-dot { background: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+
+  /* Thread lines connecting tags to card */
+  .tag-thread {
+    position: absolute; z-index: 0;
+    width: 1px; background: linear-gradient(to bottom, var(--border), transparent);
+    pointer-events: none; opacity: 0.4;
+  }
+
+  /* Individual tag animations */
+  @keyframes swing-1 { 0%,100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-8px); } }
+  @keyframes swing-2 { 0%,100% { transform: rotate(4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(6px); } }
+  @keyframes swing-3 { 0%,100% { transform: rotate(-2deg) translateX(0); } 50% { transform: rotate(2deg) translateX(-10px); } }
+  @keyframes swing-4 { 0%,100% { transform: rotate(3deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(-10px); } }
+  @keyframes swing-5 { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(3deg) translateY(8px); } }
+  @keyframes swing-6 { 0%,100% { transform: rotate(2deg) translateX(0); } 50% { transform: rotate(-3deg) translateX(8px); } }
+  @keyframes swing-7 { 0%,100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-6px); } }
+  @keyframes swing-8 { 0%,100% { transform: rotate(2deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(10px); } }
+
+  .tag-pos-1 { top: -15px; right: -60px; animation: swing-1 5s ease-in-out infinite; }
+  .tag-pos-2 { top: 60px; left: -80px; animation: swing-2 6s ease-in-out infinite; }
+  .tag-pos-3 { top: 140px; right: -75px; animation: swing-3 5.5s ease-in-out infinite; }
+  .tag-pos-4 { bottom: 140px; left: -70px; animation: swing-4 7s ease-in-out infinite; }
+  .tag-pos-5 { bottom: 60px; right: -65px; animation: swing-5 6.5s ease-in-out infinite; }
+  .tag-pos-6 { top: 220px; left: -85px; animation: swing-6 5.8s ease-in-out infinite; }
+  .tag-pos-7 { bottom: -10px; left: 50%; margin-left: -40px; animation: swing-7 6.2s ease-in-out infinite; }
+  .tag-pos-8 { top: -10px; left: 60px; animation: swing-8 7.2s ease-in-out infinite; }
+
+  /* Section titles */
+  .section-label { display: inline-block; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 20px; position: relative; padding-left: 50px; }
+  .section-label::before { content: ''; position: absolute; left: 0; top: 50%; width: 40px; height: 2px; background: var(--accent); }
+  .section-title { font-family: var(--font-heading); font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 800; margin-bottom: 60px; color: var(--text); letter-spacing: -1px; }
+
+  /* Glassmorphism utility for professional dark theme */
+  .glass-card { background: var(--surface); backdrop-filter: blur(24px); border: 1px solid var(--border); border-radius: 16px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .glass-card:hover { background: var(--surface-hover); box-shadow: 0 30px 60px var(--accent-glow), inset 0 0 0 1px rgba(255,255,255,0.05); transform: translateY(-5px); }
+
+  /* About */
+  .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; align-items: center; }
+  .about-text p { color: var(--muted); line-height: 1.9; margin-bottom: 24px; font-size: 17px; font-weight: 400; }
+  .about-text p strong { color: var(--text); font-weight: 600; background: rgba(139, 92, 246, 0.1); padding: 0 4px; border-radius: 4px; border-bottom: 1px solid var(--accent); }
+  .about-stats { display: grid; gap: 24px; }
+  .stat-card { padding: 32px; display: flex; flex-direction: column; justify-content: center; text-align: center; border-radius: 16px; }
+  .stat-num { font-family: var(--font-heading); font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; color: transparent; line-height: 1; margin-bottom: 12px; }
+  .stat-desc { font-size: 14px; color: var(--text); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* Skills */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
+  .skill-category { padding: 40px; }
+  .skill-cat-title { font-size: 14px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 16px; }
+  .skill-cat-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pill { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px; font-size: 14px; font-weight: 500; color: var(--text); transition: all 0.3s; cursor: none; }
+  .skill-category:hover .pill:hover { background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); border-color: transparent; color: #fff; transform: translateY(-2px) translateZ(20px); box-shadow: 0 10px 20px var(--accent-glow); }
+
+  /* Projects */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 40px; }
+  .project-card { padding: 48px; display: flex; flex-direction: column; height: 100%; position: relative; overflow: hidden; }
+  .project-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(to right, var(--accent), var(--accent-secondary)); transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1); }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-tag { display: inline-block; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; background: rgba(139, 92, 246, 0.1); color: var(--accent); border-radius: 6px; padding: 6px 12px; margin-bottom: 24px; font-weight: 700; }
+  .project-card h3 { font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 16px; font-weight: 700; transform: translateZ(30px); color: var(--text); letter-spacing: -0.5px; }
+  .project-card p { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 32px; flex-grow: 1; font-weight: 400; transform: translateZ(20px); }
+  .project-stack { display: flex; flex-wrap: wrap; gap: 10px; transform: translateZ(25px); }
+  .stack-item { font-size: 12px; color: var(--text); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); border-radius: 4px; padding: 6px 12px; font-weight: 600; }
+
+  /* Education */
+  .edu-list { display: grid; gap: 32px; position: relative; }
+  .edu-list::before { content: ''; position: absolute; left: 40px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+  .edu-card { display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: start; padding: 48px; position: relative; }
+  .edu-card::before { content: ''; position: absolute; left: 33px; top: 55px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow); z-index: 2; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  .edu-card:hover::before { background: var(--accent); transform: scale(1.5); box-shadow: 0 0 30px var(--accent-glow); }
+  .edu-year { font-size: 15px; color: var(--accent); font-weight: 700; padding-top: 5px; font-family: var(--font-heading); letter-spacing: 0.05em; }
+  .edu-info h3 { font-family: var(--font-heading); font-size: 1.4rem; margin-bottom: 12px; font-weight: 700; color: var(--text); }
+  .edu-info .inst { font-size: 15px; color: var(--text); margin-bottom: 16px; font-weight: 600; }
+  .edu-info p { font-size: 15px; color: var(--muted); line-height: 1.7; font-weight: 400; }
+
+  /* Contact Form */
+  .contact-container { display: grid; grid-template-columns: 1fr 1.5fr; gap: 60px; max-width: 1100px; margin: 0 auto; text-align: left; }
+  .contact-info { display: flex; flex-direction: column; gap: 24px; }
+  .contact-info-card { padding: 32px; display: flex; align-items: center; gap: 24px; text-decoration: none; color: var(--text); cursor: none; transition: all 0.3s; border-radius: 16px; }
+  .contact-info-card i { font-size: 24px; font-style: normal; background: rgba(139, 92, 246, 0.1); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--border); }
+  .contact-info-card div h4 { font-size: 16px; font-weight: 700; margin-bottom: 4px; font-family: var(--font-heading); }
+  .contact-info-card div p { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .contact-info-card:hover { transform: translateY(-5px); box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+  .contact-info-card:hover i { background: var(--accent); color: #fff; border-color: transparent; }
+  
+  .contact-form { padding: 48px; display: flex; flex-direction: column; gap: 24px; border-radius: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group label { font-size: 13px; color: var(--text); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; }
+  .form-group input, .form-group textarea { width: 100%; padding: 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--font-body); font-size: 15px; transition: all 0.3s; cursor: none; }
+  .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); background: rgba(0,0,0,0.5); }
+  .form-group textarea { resize: vertical; min-height: 150px; }
+  .submit-btn { background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); color: #fff; padding: 16px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: none; transition: all 0.3s; margin-top: 10px; font-family: var(--font-heading); letter-spacing: 0.05em; }
+  .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px var(--accent-glow); }
+
+  footer { text-align: center; padding: 60px; font-size: 14px; color: var(--muted); font-weight: 500; border-top: 1px solid var(--border); }
+
+  /* Responsive */
+  @media (max-width: 1000px) {
+    .hero { grid-template-columns: 1fr; text-align: center; gap: 80px; padding-top: 160px; }
+    .hero-sub { margin: 0 auto 40px; }
+    .hero-btns { justify-content: center; }
+    .about-grid { grid-template-columns: 1fr; gap: 60px; }
+    .edu-card { grid-template-columns: 1fr; gap: 20px; padding-left: 80px; }
+    .edu-list::before { left: 40px; }
+    .edu-card::before { left: 33px; top: 55px; }
+    .edu-year { padding-top: 0; }
+    .contact-container { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    section { padding: 100px 5% 60px; }
+    .hamburger { display: flex; }
+    .nav-links { position: absolute; top: 80px; left: 0; width: 100%; flex-direction: column; background: rgba(3, 3, 3, 0.98); padding: 30px; gap: 24px; border-bottom: 1px solid var(--border); transform: translateY(-150%); transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1); text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    .nav-links.active { transform: translateY(0); }
+    .hero h1 { font-size: 2.5rem; }
+    .avatar-inner { width: 100%; height: 320px; font-size: 90px; }
+  }
+
+  /* Reveal Animations Setup */
+  .reveal { opacity: 0; transform: translateY(40px) scale(0.99); transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1); }
+  .reveal.active { opacity: 1; transform: translateY(0) scale(1); }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot"></div>
+<div class="cursor-outline"></div>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- WebGL Background Container -->
+<canvas id="webgl-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none;"></canvas>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <div class="nav-logo">Bhavya Nagar.</div>
+  <div class="hamburger" id="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero reveal active">
+  <div>
+    <div class="hero-tag">AI / ML Engineer</div>
+    <h1>Building intelligent <br><span class="text-gradient" id="typed-text"></span><span class="typed-cursor">|</span> <br>at a time.</h1>
+    <p class="hero-sub">Hi, I'm Bhavya Nagar — a software development student passionate about AI, machine learning, and crafting elegant solutions to complex problems.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <a href="#contact" class="btn-outline">Get in Touch</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-wrapper" id="heroCardWrapper">
+      <div class="hero-card">
+        <div class="hero-card-content">
+          <div class="hero-card-initial">B</div>
+          <div class="hero-card-name">Bhavya Nagar</div>
+          <div class="hero-card-role">AI / ML Engineer</div>
+          <div class="hero-card-line"></div>
+        </div>
+      </div>
+      <!-- Skill Tags -->
+      <div class="orbit-tag tag-violet tag-pos-1"><span class="tag-dot"></span>Python</div>
+      <div class="orbit-tag tag-cyan tag-pos-2"><span class="tag-dot"></span>TensorFlow</div>
+      <div class="orbit-tag tag-violet tag-pos-3"><span class="tag-dot"></span>Arduino</div>
+      <div class="orbit-tag tag-white tag-pos-4"><span class="tag-dot"></span>NLP</div>
+      <!-- Project Tags -->
+      <div class="orbit-tag tag-cyan tag-pos-5"><span class="tag-dot"></span>Med Tech AI</div>
+      <div class="orbit-tag tag-violet tag-pos-6"><span class="tag-dot"></span>Chatbot</div>
+      <div class="orbit-tag tag-white tag-pos-7"><span class="tag-dot"></span>Fire Fighter Bot</div>
+      <div class="orbit-tag tag-cyan tag-pos-8"><span class="tag-dot"></span>Machine Learning</div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" class="reveal">
+  <p class="section-label">About Me</p>
+  <div class="about-grid">
+    <div class="about-text glass-card" style="padding: 50px; border: 1px solid var(--border);">
+      <h2 class="section-title" style="margin-bottom: 30px;">A curious builder with a love for AI.</h2>
+      <p>I'm a first-year software development student from Alwar, Rajasthan, exploring the intersection of <strong>artificial intelligence</strong> and real-world problem solving. My goal is to build systems that are not just technically sound but genuinely useful.</p>
+      <p>I started with the basics — HTML, Python, and C — and quickly fell in love with AI and chatbot development. Outside of code, I enjoy tinkering with <strong>Arduino hardware</strong>, photography, and hands-on creative projects.</p>
+      <p>Currently preparing for <strong>Smart India Hackathon (SIH)</strong>, where I'm working on an AI-powered chatbot ticketing system.</p>
+    </div>
+    <div class="about-stats">
+      <div class="stat-card glass-card tilt-card">
+        <div class="stat-num counter" data-target="1">0</div>
+        <div class="stat-desc">Year Student</div>
+      </div>
+      <div class="stat-card glass-card tilt-card">
+        <div class="stat-num counter" data-target="3">0</div><span class="stat-num" style="margin-left: -5px;">+</span>
+        <div class="stat-desc">Languages Mastered</div>
+      </div>
+      <div class="stat-card glass-card tilt-card">
+        <div class="stat-num">SIH</div>
+        <div class="stat-desc">Hackathon Focus</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skills -->
+<section id="skills" class="reveal">
+  <p class="section-label">Skills & Arsenal</p>
+  <h2 class="section-title">What I work with</h2>
+  <div class="skills-grid">
+    <div class="skill-category glass-card tilt-card">
+      <div class="skill-cat-title">Languages</div>
+      <div class="skill-pills">
+        <span class="pill">Python</span>
+        <span class="pill">HTML</span>
+        <span class="pill">CSS</span>
+        <span class="pill">C</span>
+        <span class="pill">JavaScript</span>
+      </div>
+    </div>
+    <div class="skill-category glass-card tilt-card">
+      <div class="skill-cat-title">AI / ML</div>
+      <div class="skill-pills">
+        <span class="pill">Chatbots</span>
+        <span class="pill">NLP Basics</span>
+        <span class="pill">Machine Learning</span>
+        <span class="pill">TensorFlow</span>
+      </div>
+    </div>
+    <div class="skill-category glass-card tilt-card">
+      <div class="skill-cat-title">Hardware</div>
+      <div class="skill-pills">
+        <span class="pill">Arduino</span>
+        <span class="pill">Breadboarding</span>
+        <span class="pill">Motor Drivers</span>
+        <span class="pill">Sensors</span>
+      </div>
+    </div>
+    <div class="skill-category glass-card tilt-card">
+      <div class="skill-cat-title">Tools</div>
+      <div class="skill-pills">
+        <span class="pill">VS Code</span>
+        <span class="pill">Git</span>
+        <span class="pill">GitHub</span>
+        <span class="pill">Figma</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section id="projects" class="reveal">
+  <p class="section-label">Featured Work</p>
+  <h2 class="section-title">Things I've built</h2>
+  <div class="projects-grid">
+    <a href="project1.html" style="text-decoration: none;" class="project-card tilt-card glass-card">
+      <div>
+        <span class="project-tag">AI / Chatbot</span>
+        <h3>Smart Ticketing Chatbot</h3>
+        <p>An AI-powered chatbot-based ticketing system designed for Smart India Hackathon. Handles user queries, ticket booking, and support in natural language.</p>
+      </div>
+      <div class="project-stack">
+        <span class="stack-item">Python</span>
+        <span class="stack-item">NLP</span>
+        <span class="stack-item">Flask</span>
+      </div>
+    </a>
+    <a href="project2.html" style="text-decoration: none;" class="project-card tilt-card glass-card">
+      <div>
+        <span class="project-tag">Hardware</span>
+        <h3>Arduino Motor Control</h3>
+        <p>Built a motor driver circuit with 12V supply management, shared grounds, and multi-wire breadboard wiring for a robotics-inspired project.</p>
+      </div>
+      <div class="project-stack">
+        <span class="stack-item">Arduino</span>
+        <span class="stack-item">C</span>
+        <span class="stack-item">L298N Driver</span>
+      </div>
+    </a>
+    <a href="project3.html" style="text-decoration: none;" class="project-card tilt-card glass-card">
+      <div>
+        <span class="project-tag">Creative / Web</span>
+        <h3>Vintage Portrait Stylizer</h3>
+        <p>A self-contained HTML tool that applies vintage fine-art photo treatment effects to portrait images — blending aesthetics with code.</p>
+      </div>
+      <div class="project-stack">
+        <span class="stack-item">HTML</span>
+        <span class="stack-item">CSS</span>
+        <span class="stack-item">JavaScript</span>
+      </div>
+    </a>
+    <a href="project4.html" style="text-decoration: none;" class="project-card tilt-card glass-card">
+      <div>
+        <span class="project-tag">AI / Healthcare</span>
+        <h3>Med Tech AI</h3>
+        <p>An artificial intelligence system designed to analyze medical data, assisting in diagnostics and improving healthcare outcomes through predictive modeling.</p>
+      </div>
+      <div class="project-stack">
+        <span class="stack-item">Python</span>
+        <span class="stack-item">TensorFlow</span>
+        <span class="stack-item">Data Analytics</span>
+      </div>
+    </a>
+    <a href="project5.html" style="text-decoration: none;" class="project-card tilt-card glass-card">
+      <div>
+        <span class="project-tag">Hardware / Robotics</span>
+        <h3>Fire Fighter Robot</h3>
+        <p>An autonomous robotic system equipped with flame sensors and a built-in extinguisher mechanism to detect and suppress fires in hazardous environments.</p>
+      </div>
+      <div class="project-stack">
+        <span class="stack-item">Arduino</span>
+        <span class="stack-item">C++</span>
+        <span class="stack-item">Sensors</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Education -->
+<section id="education" class="reveal">
+  <p class="section-label">Education Journey</p>
+  <h2 class="section-title">Academic background</h2>
+  <div class="edu-list">
+    <div class="edu-card tilt-card glass-card">
+      <div class="edu-year">2025 – Present</div>
+      <div class="edu-info">
+        <h3>B.Tech in Software Development</h3>
+        <p class="inst">Morden Institute of Technology and Research Center, Alwar, Rajasthan</p>
+        <p>First year student focusing on programming fundamentals, AI/ML, and software engineering principles. Actively participating in hackathons and project-based learning.</p>
+      </div>
+    </div>
+    <div class="edu-card tilt-card glass-card">
+      <div class="edu-year">Self-study</div>
+      <div class="edu-info">
+        <h3>CS50P — Python for Programmers</h3>
+        <p class="inst">Harvard Online (edX)</p>
+        <p>Project-driven Python course covering functions, file I/O, libraries, and testing — reinforcing skills for real-world AI development.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="reveal" style="text-align: center; max-width: 100%;">
+  <p class="section-label">Next Steps</p>
+  <h2 class="section-title">Let's connect</h2>
+  
+  <div class="contact-container">
+    <div class="contact-info">
+      <a href="mailto:gopu.n.7041233@gail.com" class="contact-info-card magnetic glass-card">
+        <i>✉️</i>
+        <div>
+          <h4>Email Me</h4>
+          <p>gopu.n.7041233@gail.com</p>
+        </div>
+      </a>
+      <a href="https://github.com/goplanagar1" target="_blank" class="contact-info-card magnetic glass-card">
+        <i>⌥</i>
+        <div>
+          <h4>GitHub</h4>
+          <p>@goplanagar1</p>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/in/bhavya-nagar-2b35573a9" target="_blank" class="contact-info-card magnetic glass-card">
+        <i>in</i>
+        <div>
+          <h4>LinkedIn</h4>
+          <p>Bhavya Nagar</p>
+        </div>
+      </a>
+    </div>
+    
+    <form class="contact-form glass-card" onsubmit="event.preventDefault(); alert('Thanks for reaching out! This is a demo form.');">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" placeholder="John Doe" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="john@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea placeholder="Tell me about your project..." required></textarea>
+      </div>
+      <button type="submit" class="submit-btn magnetic">Send Message</button>
+    </form>
+  </div>
+  
+  <p style="font-size: 14px; color: var(--muted); font-weight: 500; margin-top: 80px;">Based in Alwar, Rajasthan, India 🇮🇳</p>
+</section>
+
+<footer>
+  Designed & built with 💡 by Bhavya Nagar · 2025
+</footer>
+
+<script>
+  // --- Custom Cursor ---
+  const cursorDot = document.querySelector('.cursor-dot');
+  const cursorOutline = document.querySelector('.cursor-outline');
+  
+  window.addEventListener('mousemove', (e) => {
+    const posX = e.clientX;
+    const posY = e.clientY;
+    
+    cursorDot.style.left = `${posX}px`;
+    cursorDot.style.top = `${posY}px`;
+    
+    cursorOutline.animate({
+      left: `${posX}px`,
+      top: `${posY}px`
+    }, { duration: 200, fill: "forwards" });
+  });
+
+  const interactables = document.querySelectorAll('a, button, input, textarea, .pill');
+  interactables.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorOutline.style.width = '60px';
+      cursorOutline.style.height = '60px';
+      cursorOutline.style.backgroundColor = 'rgba(139, 92, 246, 0.1)';
+      cursorOutline.style.borderColor = 'transparent';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorOutline.style.width = '40px';
+      cursorOutline.style.height = '40px';
+      cursorOutline.style.backgroundColor = 'transparent';
+      cursorOutline.style.borderColor = 'var(--accent)';
+    });
+  });
+
+  // --- Scroll Progress Bar ---
+  window.addEventListener('scroll', () => {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    document.getElementById("scrollProgress").style.width = scrolled + "%";
+  });
+
+  // --- Mobile Hamburger Menu ---
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  
+  hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+  });
+  
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => navLinks.classList.remove('active'));
+  });
+
+  // --- Typing Effect ---
+  const typedTextSpan = document.getElementById("typed-text");
+  const textArray = ["systems", "chatbots", "interfaces", "solutions"];
+  const typingDelay = 100;
+  const erasingDelay = 50;
+  const newTextDelay = 2000; 
+  let textArrayIndex = 0;
+  let charIndex = 0;
+
+  function type() {
+    if (charIndex < textArray[textArrayIndex].length) {
+      typedTextSpan.textContent += textArray[textArrayIndex].charAt(charIndex);
+      charIndex++;
+      setTimeout(type, typingDelay);
+    } else {
+      setTimeout(erase, newTextDelay);
+    }
+  }
+
+  function erase() {
+    if (charIndex > 0) {
+      typedTextSpan.textContent = textArray[textArrayIndex].substring(0, charIndex-1);
+      charIndex--;
+      setTimeout(erase, erasingDelay);
+    } else {
+      textArrayIndex++;
+      if(textArrayIndex >= textArray.length) textArrayIndex = 0;
+      setTimeout(type, typingDelay + 1100);
+    }
+  }
+  document.addEventListener("DOMContentLoaded", function() {
+    if(textArray.length) setTimeout(type, newTextDelay + 250);
+  });
+
+  // --- Magnetic Buttons Animation ---
+  const magneticElements = document.querySelectorAll('.magnetic, .btn-primary, .btn-outline');
+  magneticElements.forEach(elem => {
+    elem.addEventListener('mousemove', (e) => {
+      const rect = elem.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      elem.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px) scale(1.02)`;
+    });
+    elem.addEventListener('mouseleave', () => {
+      elem.style.transform = 'translate(0px, 0px) scale(1)';
+    });
+  });
+
+  // --- Scroll Reveal Animations ---
+  const reveals = document.querySelectorAll('.reveal');
+  const revealOnScroll = () => {
+    const windowHeight = window.innerHeight;
+    const elementVisible = 100;
+    let delay = 0;
+    
+    reveals.forEach((reveal) => {
+      const elementTop = reveal.getBoundingClientRect().top;
+      if (elementTop < windowHeight - elementVisible) {
+        if (!reveal.classList.contains('active')) {
+          setTimeout(() => {
+            reveal.classList.add('active');
+          }, delay);
+          delay += 100; 
+        }
+      }
+    });
+  };
+  window.addEventListener('scroll', revealOnScroll);
+  revealOnScroll();
+
+  // --- Number Counter Animation ---
+  const counters = document.querySelectorAll('.counter');
+  let hasCounted = false;
+  
+  window.addEventListener('scroll', () => {
+    if(hasCounted) return;
+    const statsSection = document.querySelector('.about-stats');
+    if(!statsSection) return;
+    
+    if(statsSection.getBoundingClientRect().top < window.innerHeight) {
+      counters.forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        const updateCount = () => {
+          const count = +counter.innerText;
+          const inc = target / 20; 
+          if(count < target) {
+            counter.innerText = Math.ceil(count + inc);
+            setTimeout(updateCount, 50);
+          } else {
+            counter.innerText = target;
+          }
+        };
+        updateCount();
+      });
+      hasCounted = true;
+    }
+  });
+
+  // --- 3D Tilt Effect on Cards ---
+  const tiltCards = document.querySelectorAll('.tilt-card');
+  tiltCards.forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -10; 
+      const rotateY = ((x - centerX) / centerX) * 10;
+      
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+    });
+    
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+      card.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+    });
+    
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = 'none';
+    });
+  });
+
+  // --- Hyper-Realistic WebGL 3D Environment (Aurora Theme) ---
+  const webglCanvas = document.getElementById('webgl-canvas');
+  
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x030303, 0.003); // Match deep carbon background
+
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 60;
+  camera.position.y = 10;
+
+  const renderer = new THREE.WebGLRenderer({ canvas: webglCanvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x030303, 1);
+
+  // Flowing Parametric Particle Wave
+  const particlesGeometry = new THREE.BufferGeometry();
+  const particlesCount = 5000;
+  
+  const posArray = new Float32Array(particlesCount * 3);
+  const colorsArray = new Float32Array(particlesCount * 3);
+  
+  const colorViolet = new THREE.Color(0x8b5cf6); 
+  const colorCyan = new THREE.Color(0x06b6d4); 
+  const colorWhite = new THREE.Color(0xffffff);
+  
+  for(let i = 0; i < particlesCount * 3; i+=3) {
+      // Grid positioning
+      const x = (Math.random() - 0.5) * 200;
+      const z = (Math.random() - 0.5) * 200;
+      
+      // Calculate Y based on sine waves for a fluid look
+      const y = Math.sin(x * 0.05) * Math.sin(z * 0.05) * 20;
+
+      posArray[i] = x;
+      posArray[i+1] = y;
+      posArray[i+2] = z;
+      
+      // Color mixing based on height
+      let finalColor = new THREE.Color();
+      const mixRatio = (y + 20) / 40; 
+      
+      if(Math.random() > 0.6) {
+          finalColor.lerpColors(colorViolet, colorCyan, mixRatio);
+      } else {
+          finalColor.lerpColors(colorWhite, colorViolet, mixRatio);
+      }
+      
+      colorsArray[i] = finalColor.r;
+      colorsArray[i+1] = finalColor.g;
+      colorsArray[i+2] = finalColor.b;
+  }
+  
+  particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+  particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+
+  const particlesMaterial = new THREE.PointsMaterial({
+      size: 0.35,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.8,
+  });
+
+  const particleMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+  scene.add(particleMesh);
+
+  // Mouse Interaction for 3D Camera Parallax
+  let mouseX = 0;
+  let mouseY = 0;
+  let targetX = 0;
+  let targetY = 0;
+  const windowHalfX = window.innerWidth / 2;
+  const windowHalfY = window.innerHeight / 2;
+
+  document.addEventListener('mousemove', (event) => {
+      mouseX = (event.clientX - windowHalfX);
+      mouseY = (event.clientY - windowHalfY);
+  });
+
+  // Animation Loop
+  const clock = new THREE.Clock();
+
+  function animate() {
+      requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+
+      targetX = mouseX * 0.001;
+      targetY = mouseY * 0.001;
+
+      // Smooth camera pan based on mouse
+      camera.position.x += (mouseX * 0.02 - camera.position.x) * 0.05;
+      camera.position.y += (-mouseY * 0.02 + 10 - camera.position.y) * 0.05;
+      camera.lookAt(scene.position);
+
+      // Animate the wave vertices
+      const positions = particleMesh.geometry.attributes.position.array;
+      for(let i = 0; i < particlesCount * 3; i+=3) {
+          const x = positions[i];
+          const z = positions[i+2];
+          // Make the wave flow over time
+          positions[i+1] = Math.sin(x * 0.05 + elapsedTime * 0.4) * Math.sin(z * 0.05 + elapsedTime * 0.4) * 15;
+      }
+      particleMesh.geometry.attributes.position.needsUpdate = true;
+
+      // Slow rotation
+      particleMesh.rotation.y = elapsedTime * 0.04;
+
+      renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animate();
+
+  // --- Interactive Hero Card (3D Tilt + Tag Physics) ---
+  (function() {
+    const wrapper = document.getElementById('heroCardWrapper');
+    if (!wrapper) return;
+    let smoothX = 0, smoothY = 0, targetX = 0, targetY = 0;
+
+    wrapper.addEventListener('mousemove', (e) => {
+      const rect = wrapper.getBoundingClientRect();
+      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
+      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * -20;
+    });
+    wrapper.addEventListener('mouseleave', () => { targetX = 0; targetY = 0; });
+
+    function animateCard() {
+      smoothX += (targetX - smoothX) * 0.08;
+      smoothY += (targetY - smoothY) * 0.08;
+      wrapper.style.transform = `rotateY(${smoothX}deg) rotateX(${smoothY}deg)`;
+      requestAnimationFrame(animateCard);
+    }
+    animateCard();
+  })();
+</script>
+
+</body>
+</html>

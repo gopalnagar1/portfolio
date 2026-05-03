@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino Motor Control - Project Details</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #030303;
+    --surface: rgba(255, 255, 255, 0.03);
+    --text: #ffffff;
+    --muted: #888888;
+    --accent: #8b5cf6;
+    --accent-secondary: #06b6d4;
+    --border: rgba(255, 255, 255, 0.08);
+    --font-heading: 'Inter', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+  body { 
+    font-family: var(--font-body); 
+    background: var(--bg); 
+    color: var(--text); 
+    line-height: 1.7; 
+    margin: 0; padding: 0;
+  }
+  nav {
+    padding: 20px 5%; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  nav a { color: var(--text); text-decoration: none; font-weight: 500; }
+  .container { max-width: 900px; margin: 80px auto; padding: 0 20px; }
+  .tag { 
+    display: inline-block; padding: 6px 12px; border-radius: 6px; 
+    background: rgba(139, 92, 246, 0.1); color: var(--accent); 
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+  h1 { font-family: var(--font-heading); font-size: 3rem; margin-bottom: 20px; font-weight: 800; }
+  .text-gradient { background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; color: transparent; }
+  .description { font-size: 1.1rem; color: var(--muted); margin-bottom: 40px; }
+  .details-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 40px; margin-bottom: 40px;
+  }
+  .details-card h2 { margin-top: 0; margin-bottom: 20px; }
+  .stack { display: flex; gap: 10px; margin-bottom: 30px; }
+  .stack-item { background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 4px; font-size: 13px; }
+  /* Interactive Additions */
+  .details-card { transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s; transform-style: preserve-3d; }
+  .details-card:hover { box-shadow: 0 30px 60px var(--accent-glow), inset 0 0 0 1px rgba(255,255,255,0.05); }
+  .stack-item { transition: all 0.3s; cursor: none; }
+  .stack-item:hover { background: var(--accent); color: white; transform: translateY(-3px); }
+  nav a { transition: color 0.3s; cursor: none; }
+  nav a:hover { color: var(--accent); }
+  html { cursor: none; }
+  .cursor-dot, .cursor-outline { position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 9999; pointer-events: none; }
+  .cursor-dot { width: 8px; height: 8px; background-color: var(--accent); }
+  .cursor-outline { width: 40px; height: 40px; border: 1px solid var(--accent); transition: width 0.2s, height 0.2s, background-color 0.2s; }
+  .scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 4px; background: linear-gradient(to right, var(--accent), var(--accent-secondary)); z-index: 9999; transition: width 0.1s; }
+  .reveal { opacity: 0; transform: translateY(40px) scale(0.99); transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1); }
+  .reveal.active { opacity: 1; transform: translateY(0) scale(1); }
+</style>
+</head>
+<body>
+<nav>
+  <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 700;">Bhavya Nagar.</div>
+  <a href="file1.html#projects">← Back to Portfolio</a>
+</nav>
+
+<div class="container reveal">
+  <span class="tag">Hardware</span>
+  <h1>Arduino <span class="text-gradient">Motor Control</span></h1>
+  
+  <div class="stack">
+    <span class="stack-item">Arduino</span>
+    <span class="stack-item">C</span>
+    <span class="stack-item">L298N Driver</span>
+  </div>
+
+  <div class="details-card">
+    <h2>About the Project</h2>
+    <p class="description">Built a motor driver circuit with 12V supply management, shared grounds, and multi-wire breadboard wiring for a robotics-inspired project.</p>
+    
+    <h2>Key Features</h2>
+    <ul style="color: var(--muted); line-height: 2;">
+      <li>Precise motor speed and direction control</li>
+      <li>Efficient 12V power supply management</li>
+      <li>Safe circuit design using shared grounds</li>
+      <li>Programmed in C for robust hardware interaction</li>
+    </ul>
+    
+    <h2 style="margin-top: 30px;">Purpose</h2>
+    <p class="description">This project served as a foundational step into hardware engineering and robotics, bridging the gap between software instructions and physical movement.</p>
+  </div>
+</div>
+<div class="cursor-dot"></div>
+<div class="cursor-outline"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+<script>
+  const cursorDot = document.querySelector('.cursor-dot');
+  const cursorOutline = document.querySelector('.cursor-outline');
+  window.addEventListener('mousemove', (e) => {
+    cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`;
+    cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 200, fill: "forwards" });
+  });
+  document.querySelectorAll('a, .stack-item').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorOutline.style.width = '60px'; cursorOutline.style.height = '60px';
+      cursorOutline.style.backgroundColor = 'rgba(139, 92, 246, 0.1)'; cursorOutline.style.borderColor = 'transparent';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorOutline.style.width = '40px'; cursorOutline.style.height = '40px';
+      cursorOutline.style.backgroundColor = 'transparent'; cursorOutline.style.borderColor = 'var(--accent)';
+    });
+  });
+  window.addEventListener('scroll', () => {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    document.getElementById("scrollProgress").style.width = (winScroll / height) * 100 + "%";
+  });
+  setTimeout(() => document.querySelector('.container').classList.add('active'), 100);
+  const card = document.querySelector('.details-card');
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const rotateX = ((y - rect.height / 2) / rect.height) * -10; 
+    const rotateY = ((x - rect.width / 2) / rect.width) * 10;
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+  });
+</script>
+</body>
+</html>
